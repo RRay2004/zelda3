@@ -45,3 +45,13 @@ __pycache__
 /token.txt
 /zelda3 switch/
 /zelda3 switch.zip
+
+*.sfc
+*.exe
+*.dll
+*.zip
+*.tar.gz
+SDL2-*/
+zelda3_assets.dat
+dialogue_cn.txt
+assets/dialogue_cn.txt
