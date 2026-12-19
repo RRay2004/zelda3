@@ -1,0 +1,43 @@
+name: Build Windows (繁體中文版)
+
+on:
+  push:
+    branches: [ master ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install MinGW-w64
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mingw-w64 zip
+
+      - name: Download Windows SDL2
+        run: |
+          gh release download release-2.30.11 -R libsdl-org/SDL -p "*mingw.tar.gz" -O sdl2.tar.gz
+          tar -xzf sdl2.tar.gz
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Build zelda3.exe
+        run: |
+          x86_64-w64-mingw32-gcc -O2 -I. -ISDL2-2.30.11/x86_64-w64-mingw32/include/SDL2 \
+            src/*.c snes/*.c third_party/gl_core/*.c third_party/opus-1.3.1-stripped/*.c \
+            src/platform/win32/volume_control.c -o zelda3.exe \
+            -LSDL2-2.30.11/x86_64-w64-mingw32/lib -lmingw32 -lSDL2main -lSDL2 -lole32 -luuid -lm -mwindows
+          cp SDL2-2.30.11/x86_64-w64-mingw32/bin/SDL2.dll .
+          sed -i 's/^#\s*Language.*/Language = cn/' zelda3.ini
+
+      - name: Upload Windows Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: zelda3-windows-cht
+          path: |
+            zelda3.exe
+            SDL2.dll
+            zelda3.ini
